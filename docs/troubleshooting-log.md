@@ -1,3 +1,41 @@
+### [유형: reset --soft] 푸시 전 로컬 커밋 취소 및 변경 내용 유지
+- **담당자:** 설영빈 (`@youngbin0315`)
+- **역할 및 기여:** B 시나리오 재현 및 스테이징 상태 검증 (Codex 실행 지원)
+- **발생 일시:** 2026-12-14
+- **대상 브랜치:** `feature/#10-reset-soft` (이슈 #10)
+
+#### 1. 상황 (Context)
+실행 결과를 추가하기 전에 이 문서의 B 초안을 먼저 커밋했습니다. 초안을 스테이징 상태로 유지하면서 결과까지 한 커밋에 담기 위해 `--soft`를 선택했습니다.
+
+#### 2. 재현 및 해결 절차 (Steps & Commands)
+최신 `origin/main`에서 만든 개인 작업 브랜치에서 B 초안만 작성한 뒤 실행했습니다.
+
+```bash
+git add -- docs/troubleshooting-log.md
+git commit -m "docs: 로컬 커밋 취소 시나리오 초안 작성" -- docs/troubleshooting-log.md
+git log -2 --oneline
+# b3ab5da docs: 로컬 커밋 취소 시나리오 초안 작성
+# 0a4250a Merge pull request #8 from teamp2-2/feature/#2-intro-jaeeun
+
+git reset --soft HEAD~1
+git log -1 --oneline
+# 0a4250a Merge pull request #8 from teamp2-2/feature/#2-intro-jaeeun
+git status --short
+# M  docs/troubleshooting-log.md
+git diff --cached --stat
+git reflog -2 --oneline
+# 0a4250a HEAD@{0}: reset: moving to HEAD~1
+# b3ab5da HEAD@{1}: commit: docs: 로컬 커밋 취소 시나리오 초안 작성
+```
+
+#### 3. 결과 (Outcome)
+브랜치가 부모 커밋 `0a4250a`로 돌아갔습니다. 상태 출력 첫 열의 `M`은 수정분이 스테이징되어 있다는 뜻입니다. 취소 직후 `git write-tree` 결과가 초안 커밋의 트리와 같았고, `git diff --exit-code`도 0을 반환했습니다. 초안은 스테이징 영역과 작업 파일에 모두 남았습니다.
+
+#### 4. 주의점 (Cautions)
+실행 전에 현재 브랜치와 직전 커밋이 아직 공유되지 않았는지 확인합니다. 공유된 변경을 취소할 때는 `revert`를 사용합니다. 취소 후 추가한 결과 문단은 다시 스테이징해야 다음 커밋에 포함됩니다.
+
+---
+
 ### [유형: revert] 리뷰 피드백 미반영 상태로 병합된 PR 커밋의 원격 히스토리 보존 취소
 - **작성자:** 신재은 (`@jaeeun-y`)
 - **역할 및 기여:** 원격(`main`) 브랜치 오병합(Premature Merge) 사고 대응 주도, GitHub Revert PR 생성 및 `troubleshooting-log.md` 재현 절차 문서화
