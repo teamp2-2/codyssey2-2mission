@@ -1,3 +1,14 @@
+# Git 트러블슈팅 로그
+
+## 시나리오별 담당자
+
+| 구분 | 명령어 | 담당자 |
+| --- | --- | --- |
+| A | `git commit --amend` | 신재은 |
+| B | `git reset --soft HEAD~1` | 설영빈 |
+| C | `git revert` | 신재은 |
+| D | `git stash` / `git stash pop` | 설영빈 (예정) |
+
 ### [유형: reset --soft] 푸시 전 로컬 커밋 취소 및 변경 내용 유지
 - **담당자:** 설영빈 (`@youngbin0315`)
 - **역할 및 기여:** B 시나리오 재현 및 스테이징 상태 검증 (Codex 실행 지원)
