@@ -25,3 +25,30 @@ git revert -m 1 a1b2c3d
 
 # 3) 원격 저장소에 Revert 브랜치 푸시 후 PR 생성 및 팀원 Approve를 거쳐 병합
 git push origin revert/#2-undo-premature-merge
+
+### [유형: amend] 원격 푸시(Push) 전 직전 커밋 메시지 규칙 위반 및 오타 수정
+- **작성자:** 신재은 (`@jaeeun-y`)
+- **역할 및 기여:** 로컬 브랜치 커밋 메시지 규칙(`타입: 작업 요약`) 준수 여부 점검, `git commit --amend`를 통한 직전 커밋 수정 및 재현 가이드 문서화
+- **발생 일시:** 2026-12-14
+- **대상 브랜치:** `feature/#2-intro-jaeeun`
+
+#### 1. 상황 (Context)
+- 로컬 브랜치에서 작업 내용을 커밋한 직후, 원격 저장소(`origin`)에 `git push`를 실행하기 전에 직전 커밋 메시지가 팀 컨벤션(`CONTRIBUTING.md`의 `타입: 작업 요약` 형식)에 어긋나거나 오타가 포함된 것을 발견한 상황입니다.
+- 불필요하게 `"fix: 커밋 메시지 오타 수정"` 같은 의미 없는 추가 커밋을 쌓지 않고, 아직 로컬에만 존재하는 직전 커밋을 깔끔하게 덮어써서 정리하기 위해 `git commit --amend`를 사용했습니다.
+
+#### 2. 재현 및 해결 절차 (Steps & Commands)
+```bash
+# 1) 현재 브랜치 상태 및 직전 커밋 메시지·해시 확인 (원격 푸시 전인지 확인)
+git status
+git log --oneline -n 2
+# 출력 예시: d4e5f6a 문서 수정함  <-- 규칙(타입: 요약)에 어긋난 메시지
+
+# 2) 직전 커밋 메시지를 팀 컨벤션에 맞게 수정 (파일 변경 없이 메시지만 덮어쓰기)
+git commit --amend -m "docs: revert 트러블슈팅 시나리오 기록 추가"
+
+# 3) 수정된 커밋 메시지 및 변경된 커밋 해시 확인
+git log --oneline -n 2
+# 출력 예시: 9f8e7d6 docs: revert 트러블슈팅 시나리오 기록 추가
+
+# 4) 원격 저장소 브랜치에 최초 푸시
+git push -u origin feature/#2-intro-jaeeun
