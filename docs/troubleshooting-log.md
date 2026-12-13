@@ -20,6 +20,24 @@
 #### 1. 상황 (Context)
 트러블슈팅 절차를 작성하던 중 `main`에 병합된 B 기록을 확인해야 하는 상황을 재현합니다. 작성 중인 내용이 확인 대상에 섞이지 않도록 임시 보관하고, 원래 브랜치로 돌아와 복구합니다.
 
+#### 2. 재현 및 해결 절차 (Steps & Commands)
+기존 stash가 없고 이 문서만 수정된 상태에서 시작합니다. 아래 절차를 작성한 뒤 커밋하기 전에 실행했습니다.
+
+```bash
+git status --short
+git hash-object docs/troubleshooting-log.md
+git stash
+git stash list
+git status --short
+git switch main
+git log -1 --oneline
+git switch -
+git stash pop
+git status --short
+git hash-object docs/troubleshooting-log.md
+git stash list
+```
+
 ### [유형: reset --soft] 푸시 전 로컬 커밋 취소 및 변경 내용 유지
 - **담당자:** 설영빈 (`@youngbin0315`)
 - **역할 및 기여:** B 시나리오 재현 및 스테이징 상태 검증 (Codex 실행 지원)
