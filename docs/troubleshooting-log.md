@@ -58,7 +58,9 @@ git reflog -2 --oneline
 | ③ 취소 | `48db680` | HEAD만 이전 위치로 이동하고 초안 유지 |
 | ④ 보완본 | [63a1071](https://github.com/teamp2-2/codyssey2-2mission/commit/63a1071) | 공유 여부에 따른 선택 기준을 보완해 푸시 |
 
-**실제 터미널 출력 발췌** · 취소된 초안은 원격 이력에 없으므로 로컬 reflog로 확인했습니다.
+> **왜 GitHub에서 `77135c2`를 찾을 수 없나요?** 이 초안은 푸시 전에 로컬에서 취소했습니다. GitHub에서는 기준 커밋 `48db680` 다음에 보완본 `63a1071`이 이어집니다.
+
+**실제 터미널 출력 발췌**
 
 ```text
 $ git log -2 --oneline
@@ -75,6 +77,8 @@ $ git reflog -2 --oneline
 48db680 HEAD@{0}: reset: moving to HEAD~1
 77135c2 HEAD@{1}: commit: docs: 로컬 커밋 취소 시점 설명 추가
 ```
+
+취소 직후의 `git reflog`에서 `HEAD@{0}`은 `48db680`으로 돌아간 기록이고, `HEAD@{1}`은 초안 `77135c2`를 만든 기록입니다. 이후 커밋이 추가되면 이 번호는 달라집니다.
 
 두 트리 ID가 일치하므로 취소 직후 스테이징된 내용은 초안과 같습니다. 작업 파일과 스테이징 영역을 비교한 `git diff --exit-code`도 종료 코드 0을 반환했습니다. 설명을 보완한 뒤 `git add -- docs/troubleshooting-log.md`로 이 파일만 다시 올려 커밋했습니다.
 
