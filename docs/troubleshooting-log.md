@@ -47,6 +47,37 @@ git reflog -2 --oneline
 #### 4. 주의점 (Cautions)
 실행 전에 현재 브랜치와 직전 커밋이 아직 공유되지 않았는지 확인합니다. 공유된 변경을 취소할 때는 `revert`를 사용합니다. 취소 후 추가한 결과 문단은 다시 스테이징해야 다음 커밋에 포함됩니다.
 
+#### 5. 추가 실습 기록 · 공유한 기준 커밋에서 재현
+
+담당자 표를 먼저 푸시한 뒤, 설명 초안에서 이미 공유한 커밋의 처리 기준이 빠진 상황을 재현했습니다. 초안만 취소하고 B와 C의 차이를 보완했습니다. 위 1~4절의 첫 실습과 별개의 실행입니다.
+
+| 순서 | 커밋 | 확인할 내용 |
+| --- | --- | --- |
+| ① 기본 문서 | [48db680](https://github.com/teamp2-2/codyssey2-2mission/commit/48db680) | 담당자 표 추가 후 푸시 |
+| ② 로컬 초안 | `77135c2` | 설명 한 줄을 추가하고 푸시하지 않음 |
+| ③ 취소 | `48db680` | HEAD만 이전 위치로 이동하고 초안 유지 |
+| ④ 보완본 | [63a1071](https://github.com/teamp2-2/codyssey2-2mission/commit/63a1071) | 공유 여부에 따른 선택 기준을 보완해 푸시 |
+
+**실제 터미널 출력 발췌** · 취소된 초안은 원격 이력에 없으므로 로컬 reflog로 확인했습니다.
+
+```text
+$ git log -2 --oneline
+77135c2 docs: 로컬 커밋 취소 시점 설명 추가
+48db680 docs: 트러블슈팅 로그에 시나리오별 담당자 표 추가 (#10)
+$ git rev-parse 'HEAD^{tree}'
+baacec5973568014001a37bbcef22949e88fa823
+$ git reset --soft HEAD~1
+$ git status --short
+M  docs/troubleshooting-log.md
+$ git write-tree
+baacec5973568014001a37bbcef22949e88fa823
+$ git reflog -2 --oneline
+48db680 HEAD@{0}: reset: moving to HEAD~1
+77135c2 HEAD@{1}: commit: docs: 로컬 커밋 취소 시점 설명 추가
+```
+
+두 트리 ID가 일치하므로 취소 직후 스테이징된 내용은 초안과 같습니다. 작업 파일과 스테이징 영역을 비교한 `git diff --exit-code`도 종료 코드 0을 반환했습니다. 설명을 보완한 뒤 `git add -- docs/troubleshooting-log.md`로 이 파일만 다시 올려 커밋했습니다.
+
 ---
 
 ### [유형: revert] 리뷰 피드백 미반영 상태로 병합된 PR 커밋의 원격 히스토리 보존 취소
