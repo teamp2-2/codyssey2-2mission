@@ -5,12 +5,12 @@
 ---
 
 ## 📌 기본 정보
-
 - **이름:** 설영빈
 - **GitHub:** [@youngbin0315](https://github.com/youngbin0315)
 - **프로젝트 역할:**
-  - 개인 소개 문서 작성
-  - 협업 가이드 검토와 PR 리뷰 참여
+  - 팀원 소개 문서(`team/youngbin.md`) 작성 및 협업 가이드 검토
+  - PR에서 브랜치 네이밍 규칙과 실제 작업 방식이 일치하는지 리뷰
+  - Git 트러블슈팅 B(`reset --soft`)와 D(`stash`, `stash pop`) 실습 및 해결 과정 기록 담당
 
 ---
 
