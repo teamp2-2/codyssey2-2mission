@@ -1,7 +1,54 @@
-### 발생 원인 
+### [유형: revert] 리뷰 피드백 미반영 상태로 병합된 PR 커밋의 원격 히스토리 보존 취소
+- **작성자:** 신재은 (`@jaeeun-y`)
+- **역할 및 기여:** 원격(`main`) 브랜치 오병합(Premature Merge) 사고 대응 주도, GitHub Revert PR 생성 및 `troubleshooting-log.md` 재현 절차 문서화
+- **발생 일시:** 2026-12-14
+- **대상 브랜치:** `main` (관련 PR: `#4` → Revert PR: `#6`)
 
-### 충돌 코드 원문
+#### 1. 상황 (Context)
+- 개인 소개 문서(`team/jaeeun.md`) 작성 PR에서 팀원으로부터 코드 리뷰 코멘트를 받았으나, 리뷰 피드백을 반영한 추가 커밋을 푸시하기 전에 실수로 먼저 **Merge pull request** 버튼을 눌러 `main` 브랜치에 병합해 버린 상황.
+- 이미 원격 저장소(`origin/main`)에 반영되어 팀원과 공유된 커밋이므로, 히스토리를 강제로 지우는 `git reset`을 사용하면 팀원과의 커밋 이력이 어긋나는 문제가 발생합니다. 따라서 기존 커밋 기록을 유지하면서 변경 사항만 안전하게 되돌리는 `revert`가 필요했습니다.
 
-### 의사결정 기준
+#### 2. 재현 및 해결 절차 (Steps & Commands)
+*(GitHub 웹 UI의 Revert PR 기능을 통해 수행했으며, 로컬 CLI로 동일하게 재현·확인하는 절차는 다음과 같습니다.)*
 
-### 재발 방지책
+```bash
+# 1) main 브랜치 최신화 및 잘못 병합된 머지 커밋 해시 확인
+git checkout main
+git pull origin main
+git log --oneline -n 3
+# 출력 예시: a1b2c3d Merge pull request #2 from jaeeun-y/feat/#2-intro-jaeeun
+
+# 2) Revert 전용 브랜치 생성 및 머지 커밋 되돌리기 실행
+# (-m 1 옵션: 머지 커밋의 첫 번째 부모인 main 브랜치 상태를 기준으로 되돌림)
+git checkout -b revert/#2-undo-premature-merge
+git revert -m 1 a1b2c3d
+
+# 3) 원격 저장소에 Revert 브랜치 푸시 후 PR 생성 및 팀원 Approve를 거쳐 병합
+git push origin revert/#2-undo-premature-merge
+
+### [유형: amend] 원격 푸시(Push) 전 직전 커밋 메시지 규칙 위반 및 오타 수정
+- **작성자:** 신재은 (`@jaeeun-y`)
+- **역할 및 기여:** 로컬 브랜치 커밋 메시지 규칙(`타입: 작업 요약`) 준수 여부 점검, `git commit --amend`를 통한 직전 커밋 수정 및 재현 가이드 문서화
+- **발생 일시:** 2026-12-14
+- **대상 브랜치:** `feature/#2-intro-jaeeun`
+
+#### 1. 상황 (Context)
+- 로컬 브랜치에서 작업 내용을 커밋한 직후, 원격 저장소(`origin`)에 `git push`를 실행하기 전에 직전 커밋 메시지가 팀 컨벤션(`CONTRIBUTING.md`의 `타입: 작업 요약` 형식)에 어긋나거나 오타가 포함된 것을 발견한 상황입니다.
+- 불필요하게 `"fix: 커밋 메시지 오타 수정"` 같은 의미 없는 추가 커밋을 쌓지 않고, 아직 로컬에만 존재하는 직전 커밋을 깔끔하게 덮어써서 정리하기 위해 `git commit --amend`를 사용했습니다.
+
+#### 2. 재현 및 해결 절차 (Steps & Commands)
+```bash
+# 1) 현재 브랜치 상태 및 직전 커밋 메시지·해시 확인 (원격 푸시 전인지 확인)
+git status
+git log --oneline -n 2
+# 출력 예시: d4e5f6a 문서 수정함  <-- 규칙(타입: 요약)에 어긋난 메시지
+
+# 2) 직전 커밋 메시지를 팀 컨벤션에 맞게 수정 (파일 변경 없이 메시지만 덮어쓰기)
+git commit --amend -m "docs: revert 트러블슈팅 시나리오 기록 추가"
+
+# 3) 수정된 커밋 메시지 및 변경된 커밋 해시 확인
+git log --oneline -n 2
+# 출력 예시: 9f8e7d6 docs: revert 트러블슈팅 시나리오 기록 추가
+
+# 4) 원격 저장소 브랜치에 최초 푸시
+git push -u origin feature/#2-intro-jaeeun
