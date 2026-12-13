@@ -9,7 +9,7 @@
 | A | `git commit --amend` | 신재은 |
 | B | `git reset --soft HEAD~1` | 설영빈 |
 | C | `git revert` | 신재은 |
-| D | `git stash` / `git stash pop` | 설영빈 (예정) |
+| D | `git stash` / `git stash pop` | 설영빈 |
 
 ### [유형: stash / stash pop] 문서 작성 중 브랜치 전환 및 작업 복구
 - **담당자:** 설영빈 (`@youngbin0315`)
@@ -37,6 +37,29 @@ git status --short
 git hash-object docs/troubleshooting-log.md
 git stash list
 ```
+
+#### 3. 결과 (Outcome)
+| 시점 | 확인한 내용 |
+| --- | --- |
+| 보관 전 | `git status --short`의 두 번째 열에 M 표시 (수정 후 스테이징 전) |
+| 보관 직후 | 작업 폴더에 변경 없음. 목록에 `stash@{0}: WIP on feature/#5-stash: f24a182` 표시 |
+| main 전환 | 최신 커밋 `bfe0357`에서 PR #11 병합과 B 실습 기록 확인 |
+| 복귀 및 복구 | `git stash pop` 성공 후 문서가 다시 수정 상태로 표시되고 stash 목록은 비어 있음 |
+
+**실행 결과 발췌** · 보관 전과 복구 직후의 파일 해시가 일치했습니다. 복구한 절차는 [488e9b9](https://github.com/teamp2-2/codyssey2-2mission/commit/488e9b9)에 별도로 커밋했습니다.
+
+```text
+보관 전      dfcd351082d1a8b1d044f2251f1efee841ee06e7
+Dropped refs/stash@{0} (c6e94ed90f4f2475435ec3464aca15209b1ccc1c)
+복구 직후    dfcd351082d1a8b1d044f2251f1efee841ee06e7
+```
+
+#### 4. 주의점과 선택 이유 (Cautions)
+- 미완성 문단을 커밋하지 않고 다른 브랜치의 문서를 확인하기 위해 `git stash`를 사용했습니다. 한 번 복구하면 보관본이 더 필요하지 않아 `pop`을 선택했습니다. 보관본을 남기려면 `apply`를 사용합니다.
+- 기존 보관본이 있으면 복구 전에 목록과 대상 브랜치를 확인합니다. 기본 stash에는 새 미추적 파일이 포함되지 않습니다.
+- 복구 중 충돌하면 보관본이 남습니다. 다시 pop하기 전에 충돌을 해결하고 복구 내용을 확인합니다.
+
+---
 
 ### [유형: reset --soft] 푸시 전 로컬 커밋 취소 및 변경 내용 유지
 - **담당자:** 설영빈 (`@youngbin0315`)
